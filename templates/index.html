@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical AI Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav class="navbar navbar-dark shadow-sm">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+            <i class="bi bi-heart-pulse-fill me-2"></i>
+            Clinical AI Dashboard
+        </a>
+        <a href="{{ url_for('logout') }}" class="btn btn-outline-primary btn-sm">Logout</a>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="stat-card">
+                <div class="icon"><i class="bi bi-people-fill"></i></div>
+                <h3>{{ patients|length }}</h3>
+                <p>Total Patients Recorded</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="stat-card">
+                <div class="icon"><i class="bi bi-exclamation-triangle-fill text-danger"></i></div>
+                <h3>{{ high_risk_count }}</h3>
+                <p>High-Risk Alerts</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="stat-card">
+                <div class="icon"><i class="bi bi-check-circle-fill text-success"></i></div>
+                <h3>{{ low_risk_count }}</h3>
+                <p>Low-Risk / Stable</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card main-card">
+                <div class="card-body p-4">
+                    <h2 class="card-title text-center mb-4">New Patient Prediction</h2>
+                    <form action="/predict" method="post">
+                        <div class="mb-3">
+                            <label for="heart_rate" class="form-label"><i class="bi bi-heart"></i>Heart Rate (bpm):</label>
+                            <input type="number" step="any" class="form-control" name="heart_rate" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="systolic_bp" class="form-label"><i class="bi bi-speedometer2"></i>Systolic BP (mmHg):</label>
+                            <input type="number" step="any" class="form-control" name="systolic_bp" required>
+                        </div>
+                        <div class="mb-3">
+                             <label for="respiratory_rate" class="form-label"><i class="bi bi-lungs"></i>Respiratory Rate (breaths/min):</label>
+                             <input type="number" step="any" class="form-control" name="respiratory_rate" required>
+                         </div>
+                         <div class="mb-3">
+                             <label for="spo2" class="form-label"><i class="bi bi-percent"></i>SpO2 (%):</label>
+                             <input type="number" step="any" class="form-control" name="spo2" required>
+                         </div>
+                         <div class="mb-3">
+                             <label for="lactate" class="form-label"><i class="bi bi-droplet"></i>Lactate (mmol/L):</label>
+                             <input type="number" step="any" class="form-control" name="lactate" required>
+                         </div>
+                         <div class="mb-3">
+                             <label for="age" class="form-label"><i class="bi bi-person"></i>Age:</label>
+                             <input type="number" step="any" class="form-control" name="age" required>
+                         </div>
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">Predict & Save</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card main-card">
+                <div class="card-body p-4">
+                    <h2 class="card-title text-center mb-4">Recent Patients</h2>
+                    <div class="list-group">
+                        {% for patient in patients %}
+                        <a href="{{ url_for('patient_detail', patient_id=patient.id) }}" class="list-group-item list-group-item-action patient-list-item {{ 'risk-high' if 'High Risk' in patient.prediction else 'risk-low' }}">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h5 class="mb-1">Patient ID: {{ patient.id }}</h5>
+                                <small>{{ patient.timestamp.strftime('%Y-%m-%d %H:%M') }}</small>
+                            </div>
+                            <p class="mb-1">Prediction: <strong>{{ patient.prediction }}</strong> ({{ patient.confidence }})</p>
+                        </a>
+                        {% else %}
+                        <div class="text-center p-3 text-muted">No patient data recorded yet.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
